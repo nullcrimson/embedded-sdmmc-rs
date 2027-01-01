@@ -799,7 +799,8 @@ impl FatVolume {
     {
         let mut result = Err(Error::NotFound);
         self.iterate_dir(block_cache, dir_info, |de| {
-            if de.name == *match_name {
+            // The volume's own name is an entry too, but not one to find
+            if de.name == *match_name && !de.attributes.is_volume() {
                 result = Ok(de.clone());
                 ControlFlow::Break(())
             } else {
