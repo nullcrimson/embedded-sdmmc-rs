@@ -662,7 +662,10 @@ impl FatVolume {
             if let Some((start, this_seqno, csum, buffer)) = odde.lfn_contents() {
                 seq_state = seq_state.update(lfn_buffer, start, this_seqno, csum, buffer);
                 ControlFlow::Continue(())
-            } else if let SeqState::Complete { csum } = seq_state {
+            } else if let SeqState::Complete { csum } =
+                // A long name is for the entry right behind it alone
+                core::mem::replace(&mut seq_state, SeqState::Waiting)
+            {
                 if csum == de.name.csum() {
                     // Checksum is good, and all the pieces are there
                     func(de, Some(lfn_buffer.as_str()))
